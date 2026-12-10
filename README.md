@@ -4,7 +4,7 @@
 
 # Video Downloader
 
-**Browse to a video, download it, watch it, all in one Linux app.**
+**Browse to a video, download it, watch it. For Linux, with an [Android version](android/).**
 
 [![Tests](https://github.com/sudo-vinter/video-downloader/actions/workflows/tests.yml/badge.svg)](https://github.com/sudo-vinter/video-downloader/actions/workflows/tests.yml)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
@@ -125,6 +125,7 @@ The Flatpak builds on any distribution with `flatpak` installed:
 | `videodownloader/player.py` | mpv player, video enhancer, subtitle settings |
 | `videodownloader/window.py` | Main window |
 | `packaging/` | AppImage and Flatpak build scripts |
+| `android/` | The Android app ([its README](android/README.md)) |
 | `tests/` | Tests; none of them touch the internet |
 
 ## Data and privacy
