@@ -53,7 +53,13 @@ chmod +x Video-Downloader-x86_64.AppImage
 
 To get it into your application menu, open **Settings → Application menu**.
 
-Requirements: x86_64 Linux and OpenGL 4.6 for Anime4K. The AppImage is built on Arch Linux, so it needs a distribution with an equally recent glibc.
+### AppImage requirements
+
+The AppImage is built from an up-to-date CachyOS (Arch-based) system, so it is **not portable to every distribution**:
+
+- glibc **2.44 or newer** (rolling distributions such as Arch, CachyOS or EndeavourOS)
+- a CPU with the **x86-64-v3** instruction set (AVX2, roughly Intel Haswell / AMD Excavator or newer)
+- OpenGL 4.6 for Anime4K
 
 ## Usage
 
