@@ -1,0 +1,6 @@
+#!/bin/sh
+HERE=$(dirname "$(readlink -f "$0")")
+export QTWEBENGINEPROCESS_PATH="$HERE/usr/webengine/QtWebEngineProcess"
+export QTWEBENGINE_RESOURCES_PATH="$HERE/usr/webengine/resources"
+export QTWEBENGINE_LOCALES_PATH="$HERE/usr/webengine/locales"
+exec "$HERE/usr/app/video-downloader" "$@"

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Video Downloader
+Comment=Find, download and watch videos
+Exec=video-downloader
+Icon=video-downloader
+Categories=AudioVideo;Video;

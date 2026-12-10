@@ -1,0 +1,6 @@
+yt-dlp[default]
+imageio-ffmpeg
+deno
+python-mpv
+pyinstaller
+patchelf
