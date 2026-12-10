@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
 - Flatpak package for distributions the AppImage does not run on.
 - Flatpak: fixed black pages and freezes in the built-in browser with the NVIDIA driver.
 

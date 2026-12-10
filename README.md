@@ -9,6 +9,9 @@
 [![Tests](https://github.com/sudo-vinter/video-downloader/actions/workflows/tests.yml/badge.svg)](https://github.com/sudo-vinter/video-downloader/actions/workflows/tests.yml)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
+[![Download Flatpak](https://img.shields.io/badge/Download-Flatpak-4A90D9?style=for-the-badge&logo=flatpak&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.flatpak)
+[![Download AppImage](https://img.shields.io/badge/Download-AppImage-555555?style=for-the-badge&logo=appimage&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-x86_64.AppImage)
+
 ![The built-in browser with a detected video](docs/screenshots/browser.png)
 
 </div>
@@ -44,38 +47,41 @@
 
 ## Installation
 
-| Your system | Use |
-|---|---|
-| Ubuntu, Fedora, Debian, Mint and most others | [Flatpak](#flatpak) |
-| Arch, CachyOS and other very recent rolling distributions | Flatpak or [AppImage](#appimage) |
+Two packages are published with every [release](https://github.com/sudo-vinter/video-downloader/releases/latest):
+
+| Package | Runs on | Size |
+|---|---|---|
+| **[Flatpak](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.flatpak)** (recommended) | Ubuntu, Fedora, Debian, Mint, Arch and most others | about 250 MB, plus the KDE runtime |
+| **[AppImage](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-x86_64.AppImage)** | very recent rolling distributions only | about 410 MB, nothing to install |
 
 ### Flatpak
 
-Download `Video-Downloader.flatpak` from [Releases](https://github.com/sudo-vinter/video-downloader/releases), then:
+[Set up Flatpak with Flathub](https://flathub.org/setup) if you have not already, then:
 
 ```sh
 flatpak install --user Video-Downloader.flatpak
 flatpak run io.github.sudo_vinter.VideoDownloader
 ```
 
-It also appears in your application menu. The KDE runtime it needs is fetched from Flathub, so [Flatpak with Flathub](https://flathub.org/setup) has to be set up. The sandbox can write to your Videos folder only; keep the download folder inside it. Its settings and library live in `~/.var/app/io.github.sudo_vinter.VideoDownloader`.
+It also appears in your application menu. The sandbox can write to your Videos folder only, so keep the download folder inside it. Settings and library live in `~/.var/app/io.github.sudo_vinter.VideoDownloader`.
+
+To uninstall: `flatpak uninstall --user io.github.sudo_vinter.VideoDownloader`
 
 ### AppImage
-
-Download `Video-Downloader-x86_64.AppImage` from [Releases](https://github.com/sudo-vinter/video-downloader/releases), then:
 
 ```sh
 chmod +x Video-Downloader-x86_64.AppImage
 ./Video-Downloader-x86_64.AppImage
 ```
 
-To get it into your application menu, open **Settings → Application menu**.
+To add it to your application menu, open **Settings → Application menu**.
 
-The AppImage is built from an up-to-date CachyOS (Arch-based) system, so it is **not portable to every distribution**:
+It is built from an up-to-date CachyOS (Arch-based) system, so it needs:
 
-- glibc **2.44 or newer** (rolling distributions such as Arch, CachyOS or EndeavourOS)
-- a CPU with the **x86-64-v3** instruction set (AVX2, roughly Intel Haswell / AMD Excavator or newer)
-- OpenGL 4.6 for Anime4K
+- glibc **2.44 or newer** (Arch, CachyOS, EndeavourOS and similar)
+- a CPU with **x86-64-v3** (AVX2, roughly Intel Haswell / AMD Excavator or newer)
+
+Anime4K needs OpenGL 4.6 with either package.
 
 ## Usage
 
