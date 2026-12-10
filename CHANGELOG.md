@@ -1,7 +1,8 @@
 # Changelog
 
 ## Android
-- First version of the Android app: browser with video detection, direct and HLS downloads with subtitles.
+- First version of the Android app: browser, direct, HLS and yt-dlp downloads with subtitles, library,
+  MP3 extraction and private folder.
 
 ## 1.0.2
 - The upscaling feature is now called Video Enhancer.

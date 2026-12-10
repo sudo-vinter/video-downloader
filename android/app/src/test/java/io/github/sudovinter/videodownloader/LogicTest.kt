@@ -70,6 +70,16 @@ class LogicTest {
     }
 
     @Test
+    fun bigFilesUseThreeConnections() = serve { base ->
+        val data = ByteArray(100_000) { (it % 13).toByte() }
+        files["/big.mp4"] = data
+        val target = File(temp(), "t")
+        File(target.path + ".1").writeBytes(data.copyOfRange(33_333, 40_000))  // left over from before a pause
+        Engine(emptyMap()).parallel("$base/big.mp4", target, minimum = 1000)
+        assertArrayEquals(data, target.readBytes())
+    }
+
+    @Test
     fun hlsIsDecryptedAndJoined() = serve { base ->
         val key = ByteArray(16) { 7 }
         val plain = List(4) { i -> ByteArray(2000) { (i + it).toByte() } }

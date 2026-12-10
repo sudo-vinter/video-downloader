@@ -91,6 +91,53 @@ class Engine(
         if (total > 0 && done < total) throw IOException("The connection closed early")
     }
 
+    /** A big file over three connections when the server allows ranges, each part resumable. */
+    fun parallel(url: String, target: File, minimum: Long = 4L shl 20) {
+        val probe = if (target.length() == 0L) open(url, "bytes=0-0") else null
+        val size = if (probe?.responseCode == 206)
+            probe.getHeaderField("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: 0L else 0L
+        probe?.disconnect()
+        if (size < minimum) return file(url, target)
+        val step = size / 3
+        val parts = (0 until 3).map { i -> Triple(File(target.path + ".$i"), i * step, if (i == 2) size - 1 else (i + 1) * step - 1) }
+        val total = AtomicLong(parts.sumOf { it.first.length() })
+        val pool = Executors.newFixedThreadPool(3)
+        try {
+            val jobs = parts.map { (part, from, to) -> pool.submit { span(url, part, from, to, total, size) } }
+            jobs.forEach {
+                try {
+                    it.get()
+                } catch (e: ExecutionException) {
+                    throw e.cause ?: e
+                }
+            }
+        } finally {
+            pool.shutdownNow()
+        }
+        target.outputStream().use { out -> parts.forEach { p -> check(); p.first.inputStream().use { it.copyTo(out) } } }
+        parts.forEach { it.first.delete() }
+    }
+
+    private fun span(url: String, part: File, from: Long, to: Long, total: AtomicLong, size: Long) {
+        val start = from + part.length()
+        if (start > to) return
+        val c = open(url, "bytes=$start-$to")
+        if (c.responseCode != 206) throw IOException("The server stopped accepting ranges")
+        java.io.FileOutputStream(part, true).use { out ->
+            c.inputStream.use { input ->
+                val buffer = ByteArray(1 shl 16)
+                while (true) {
+                    check()
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    out.write(buffer, 0, n)
+                    progress(total.addAndGet(n.toLong()), size)
+                }
+            }
+        }
+        if (part.length() < to - from + 1) throw IOException("The connection closed early")
+    }
+
     /** All segments of a media playlist, three at a time, joined into [target]. */
     fun hls(playlist: String, work: File, target: File) {
         val (body, base) = text(playlist)

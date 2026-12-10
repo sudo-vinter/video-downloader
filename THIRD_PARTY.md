@@ -10,3 +10,4 @@
 | [FFmpeg](https://ffmpeg.org) (via imageio-ffmpeg) | GPL | bundled in the AppImage |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Unlicense | bundled in the AppImage |
 | [Deno](https://deno.com) | MIT | bundled in the AppImage, used by yt-dlp |
+| [youtubedl-android](https://github.com/yausername/youtubedl-android) with Python, yt-dlp, FFmpeg and QuickJS | GPL-3.0 and others | bundled in the Android APK |

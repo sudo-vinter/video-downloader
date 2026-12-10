@@ -13,6 +13,15 @@ android {
         versionCode = 1
         versionName = "1.0.0"
     }
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "x86_64")  // phones, and the emulator
+            isUniversalApk = false
+        }
+    }
+    packaging { jniLibs { useLegacyPackaging = true } }  // yt-dlp and ffmpeg run from the library folder
     signingConfigs {
         if (keystore != null) create("release") {
             storeFile = file(keystore)
@@ -35,5 +44,8 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
+    implementation("androidx.core:core:1.15.0")
+    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")  // yt-dlp, GPL-3.0
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
     testImplementation("junit:junit:4.13.2")
 }

@@ -10,6 +10,24 @@ import java.io.File
 object Files {
     const val FOLDER = "Download/Video Downloader/"
 
+    fun mime(ext: String) = when (ext.lowercase()) {
+        "webm" -> "video/webm"; "mkv" -> "video/x-matroska"; "mov" -> "video/quicktime"; "ts" -> "video/mp2t"
+        "mp3" -> "audio/mpeg"; "m4a" -> "audio/mp4"; "ogg", "opus" -> "audio/ogg"
+        "vtt" -> "text/vtt"; "srt" -> "application/x-subrip"; "ass", "ttml" -> "text/x-ssa"
+        else -> "video/mp4"
+    }
+
+    fun rename(context: Context, uri: String, name: String) {
+        context.contentResolver.update(Uri.parse(uri),
+            ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, name) }, null, null)
+    }
+
+    /** Copies out of Download/ into [target] and removes the original. */
+    fun take(context: Context, uri: String, target: File) {
+        context.contentResolver.openInputStream(Uri.parse(uri))!!.use { input -> target.outputStream().use { input.copyTo(it) } }
+        delete(context, uri)
+    }
+
     fun publish(context: Context, source: File, name: String, mime: String): Uri {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)

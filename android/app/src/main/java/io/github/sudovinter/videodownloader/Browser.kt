@@ -19,14 +19,16 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import java.io.ByteArrayInputStream
 
-data class Found(val url: String, val kind: String, val frame: String, val label: String)
+data class Found(val url: String, val kind: String, val frame: String, val label: String,
+                 val sent: Map<String, String> = emptyMap())  // headers the page used, when seen
 
 /** A WebView that notes the videos and subtitles its pages load, and stops ads and pop-ups. */
 @SuppressLint("SetJavaScriptEnabled")
 class Browser(context: Context, private val host: Host) {
     interface Host {
-        fun found(count: Int)
-        fun address(url: String)
+        fun found(browser: Browser)
+        fun address(browser: Browser, url: String)
+        fun visited(url: String, title: String)
         fun blocked(url: String)
         fun fullscreen(view: View?)
     }
@@ -61,8 +63,8 @@ class Browser(context: Context, private val host: Host) {
                 val url = request.url.toString()
                 if (blocking && !request.isForMainFrame && ads.blocks(url))
                     return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
-                val frame = request.requestHeaders["Referer"]
-                v.post { sniff(url, frame ?: page) }
+                val sent = request.requestHeaders.toMap()
+                v.post { sniff(url, sent["Referer"] ?: page, sent) }
                 return null
             }
 
@@ -84,12 +86,14 @@ class Browser(context: Context, private val host: Host) {
                     page = url
                     media.clear()
                     subtitles.clear()
-                    host.found(0)
-                    host.address(url)
+                    host.found(this@Browser)
+                    host.address(this@Browser, url)
                 }
             }
         }
         view.webChromeClient = object : WebChromeClient() {
+            override fun onReceivedTitle(v: WebView, title: String) = host.visited(page, title)
+
             override fun onConsoleMessage(message: ConsoleMessage): Boolean {
                 val text = message.message()
                 if (!text.startsWith("__vd__")) return false
@@ -138,7 +142,7 @@ class Browser(context: Context, private val host: Host) {
         return true
     }
 
-    private fun sniff(url: String, frame: String) {
+    private fun sniff(url: String, frame: String, sent: Map<String, String>) {
         val path = Uri.parse(url).path?.lowercase() ?: return
         val kind = when {
             path.endsWith(".m3u8") -> "hls"
@@ -146,7 +150,7 @@ class Browser(context: Context, private val host: Host) {
             listOf(".vtt", ".srt", ".ass").any { path.endsWith(it) } -> "sub"
             else -> return
         }
-        add(Found(url, kind, frame, ""))
+        add(Found(url, kind, frame, "", sent))
     }
 
     private fun add(found: Found) {
@@ -156,18 +160,28 @@ class Browser(context: Context, private val host: Host) {
                 if (subtitles[url]?.label.isNullOrEmpty()) subtitles[url] = found
             }
         } else if ((found.kind == "file" || found.kind == "hls") && !segment.containsMatchIn(url) &&
-            url !in media && media.size < 30) {
+            (url !in media && media.size < 30 || media[url]?.sent?.isEmpty() == true && found.sent.isNotEmpty())) {
             media[url] = found
-            host.found(media.size)
+            host.found(this)
         }
     }
 
     /** The headers the page itself would send, so the server accepts the download. */
-    fun headers(url: String, frame: String): Map<String, String> = buildMap {
+    fun headers(url: String, frame: String, sent: Map<String, String> = emptyMap()): Map<String, String> = buildMap {
+        sent.filterKeys { name -> skipped.none { it.equals(name, true) } }.forEach { put(it.key, it.value) }
         put("User-Agent", view.settings.userAgentString)
-        if (frame.startsWith("http")) put("Referer", frame)
+        val from = sent["Referer"] ?: frame.ifEmpty { page }
+        if (from.startsWith("http")) {
+            put("Referer", from)
+            // video servers often refuse a request without it
+            val uri = Uri.parse(from)
+            put("Origin", sent["Origin"] ?: "${uri.scheme}://${uri.encodedAuthority}")
+        }
         CookieManager.getInstance().getCookie(url)?.let { put("Cookie", it) }
     }
+
+    private val skipped = listOf("Range", "Accept-Encoding", "Origin", "Referer", "Cookie", "User-Agent", "If-Range",
+        "If-None-Match", "If-Modified-Since", "X-Requested-With")
 
     fun title(): String = view.title.orEmpty()
     fun pageUrl(): String = page

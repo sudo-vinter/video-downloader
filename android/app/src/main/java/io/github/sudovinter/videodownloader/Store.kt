@@ -20,6 +20,10 @@ data class Item(
     var error: String = "",
     var uri: String = "",            // the finished video in Download/
     var subUris: List<String> = emptyList(),
+    val height: Int = 0,             // for "page" downloads: 0 best, -1 audio only
+    var favorite: Boolean = false,
+    var path: String = "",           // set while the file is in the private folder
+    var subPaths: List<String> = emptyList(),
 )
 
 /** The download list, kept as one small JSON file. */
@@ -48,6 +52,8 @@ object Store {
                 if (status == "running" || status == "queued") "paused" else status,
                 o.getLong("done"), o.getLong("total"), o.getString("error"), o.getString("uri"),
                 (0 until subUris.length()).map { subUris.getString(it) },
+                o.optInt("height"), o.optBoolean("favorite"), o.optString("path"),
+                o.optJSONArray("subPaths")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
             )
         }
     }
@@ -61,6 +67,7 @@ object Store {
             put("subs", JSONArray(i.subs.map { JSONArray(listOf(it.first, it.second)) }))
             put("status", i.status); put("done", i.done); put("total", i.total); put("error", i.error)
             put("uri", i.uri); put("subUris", JSONArray(i.subUris))
+            put("height", i.height); put("favorite", i.favorite); put("path", i.path); put("subPaths", JSONArray(i.subPaths))
         })
         val target = file ?: return
         val temp = File(target.path + ".tmp")
@@ -73,7 +80,7 @@ object Store {
     @Synchronized fun add(item: Item) { items += item; save() }
     @Synchronized fun remove(id: Long) { items.removeAll { it.id == id }; save() }
 
-    fun duplicate(url: String, page: String, title: String): Item? = all().firstOrNull {
+    fun duplicate(url: String, page: String, title: String): Item? = all().filter { it.path.isEmpty() }.firstOrNull {
         it.url == url || it.page.substringBefore('#') == page.substringBefore('#') || it.title.equals(title, true)
     }
 }

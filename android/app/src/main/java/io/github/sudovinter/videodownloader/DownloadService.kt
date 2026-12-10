@@ -40,7 +40,7 @@ class DownloadService : Service() {
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {  // Android limits long running downloads
-        Store.all().filter { it.status == "running" || it.status == "queued" }.forEach { it.status = "paused" }
+        Store.all().filter { it.status == "running" || it.status == "queued" }.forEach { it.status = "paused"; YtDlp.stop(it) }
         Store.save()
         stopSelf()
     }
@@ -62,40 +62,29 @@ class DownloadService : Service() {
             }
         })
         val work = File(filesDir, "parts/${item.id}")
+        fun report(percent: Int) {
+            val now = System.currentTimeMillis()
+            if (now - saved > 1000) {
+                saved = now
+                Store.save()
+                getSystemService(NotificationManager::class.java).notify(1, notification(item.title, percent))
+            }
+        }
         try {
             work.mkdirs()
-            var ext = "mp4"
-            var video = File(work, "video")
-            if (item.kind == "hls") {
-                engine.hls(item.url, File(work, "v"), video)
-                val inputs = mutableListOf(video)
-                if (item.audio.isNotEmpty()) inputs += File(work, "audio").also { engine.hls(item.audio, File(work, "a"), it) }
-                val mp4 = File(work, "out.mp4")
-                if (Remux.toMp4(inputs, mp4)) video = mp4
-                else if (inputs.size > 1) error("Could not join video and audio")
-                else ext = "ts"  // still playable
-            } else {
-                engine.file(item.url, video)
-                ext = Regex("""\.(mp4|webm|mkv|mov|m4v|mp3|m4a|ogg)(\?|$)""", RegexOption.IGNORE_CASE)
-                    .find(item.url)?.groupValues?.get(1)?.lowercase() ?: "mp4"
-            }
-            val mime = when (ext) {
-                "webm" -> "video/webm"; "mkv" -> "video/x-matroska"; "mov" -> "video/quicktime"; "ts" -> "video/mp2t"
-                "mp3" -> "audio/mpeg"; "m4a" -> "audio/mp4"; "ogg" -> "audio/ogg"; else -> "video/mp4"
-            }
-            if (item.status != "running") throw Engine.Stopped()
-            val uri = Files.publish(this, video, "${Names.safe(item.title)}.$ext", mime)
-            item.uri = uri.toString()
-            // subtitles take the video's final name, so players find them; a missing one is not an error
-            val base = (Files.name(this, uri) ?: Names.safe(item.title)).substringBeforeLast('.')
-            item.subUris = item.subs.mapIndexedNotNull { i, (language, url) ->
-                runCatching {
-                    val (text, type) = engine.subtitle(url)
-                    val temp = File(work, "sub$i").apply { writeText(text) }
-                    val tag = Names.safe(language).take(20)
-                    val subMime = if (type == "vtt") "text/vtt" else if (type == "srt") "application/x-subrip" else "text/x-ssa"
-                    Files.publish(this, temp, "$base.$tag.$type", subMime).toString()
-                }.getOrNull()
+            if (item.kind == "page") page(item, work, ::report)
+            else try {
+                direct(item, engine, work)
+            } catch (e: Engine.HttpError) {
+                // some servers only accept what looks like a browser: yt-dlp often gets through
+                if (e.code !in listOf(401, 403, 410)) throw e
+                try {
+                    // separate audio is only known to the page, not to the video playlist
+                    page(item, work, ::report, if (item.audio.isEmpty()) item.url else item.page)
+                } catch (second: Exception) {
+                    if (item.status != "running") throw Engine.Stopped()
+                    throw Exception("${e.message} (yt-dlp: ${YtDlp.reason(second.message)})")
+                }
             }
             item.status = "done"
             work.deleteRecursively()
@@ -105,11 +94,78 @@ class DownloadService : Service() {
         } catch (e: Exception) {
             if (item.status == "running") {
                 item.status = "error"
-                item.error = e.message ?: e.javaClass.simpleName
+                item.error = if (item.kind == "page") YtDlp.reason(e.message) else e.message ?: e.javaClass.simpleName
             }
         }
         Store.save()
     }
+
+    private fun page(item: Item, work: File, report: (Int) -> Unit, url: String = item.url) {
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        val auto = if (prefs.getBoolean("auto_subs", false)) prefs.getString("sub_langs", "en, hr")!! else ""
+        val (video, subs) = YtDlp.download(this, item, File(work, "page").apply { mkdirs() },
+            prefs.getBoolean("subs", true), auto, url) { percent ->
+            item.total = 1000
+            item.done = (percent * 10).toLong()
+            report(percent.toInt())
+        }
+        if (item.status != "running") throw Engine.Stopped()
+        val size = video.length()
+        val base = publish(item, video, video.extension.lowercase())
+        item.subUris = subs.mapNotNull { sub ->
+            val tag = sub.name.removePrefix("video.").substringBeforeLast('.')
+            runCatching { publishSub(sub, "$base.$tag.${sub.extension}") }.getOrNull()
+        }
+        // subtitles the browser saw, if yt-dlp found none
+        if (item.subUris.isEmpty()) item.subUris = pageSubtitles(item, Engine(item.headers), work, base)
+        item.done = size
+        item.total = size
+    }
+
+    private fun pageSubtitles(item: Item, engine: Engine, work: File, base: String) =
+        item.subs.mapIndexedNotNull { i, (language, url) ->
+            runCatching {
+                val (text, type) = engine.subtitle(url)
+                val temp = File(work, "sub$i").apply { writeText(text) }
+                publishSub(temp, "$base.${Names.safe(language).take(20)}.$type")
+            }.getOrNull()
+        }
+
+    private fun direct(item: Item, engine: Engine, work: File) {
+        var ext = "mp4"
+        var video = File(work, "video")
+        if (item.kind == "hls") {
+            engine.hls(item.url, File(work, "v"), video)
+            val inputs = mutableListOf(video)
+            if (item.audio.isNotEmpty()) inputs += File(work, "audio").also { engine.hls(item.audio, File(work, "a"), it) }
+            val mp4 = File(work, "out.mp4")
+            if (Remux.toMp4(inputs, mp4)) video = mp4
+            else if (inputs.size > 1) error("Could not join video and audio")
+            else ext = "ts"  // still playable
+        } else {
+            engine.parallel(item.url, video)
+            ext = Regex("""\.(mp4|webm|mkv|mov|m4v|mp3|m4a|ogg)(\?|$)""", RegexOption.IGNORE_CASE)
+                .find(item.url)?.groupValues?.get(1)?.lowercase() ?: "mp4"
+        }
+        if (item.status != "running") throw Engine.Stopped()
+        val size = video.length()
+        val base = publish(item, video, ext)
+        // a missing subtitle is not an error
+        item.subUris = pageSubtitles(item, engine, work, base)
+        item.done = size
+        item.total = size
+    }
+
+    /** Puts the video into Download/ and returns the name it got, without extension. */
+    private fun publish(item: Item, video: File, ext: String): String {
+        val uri = Files.publish(this, video, "${Names.safe(item.title)}.$ext", Files.mime(ext))
+        item.uri = uri.toString()
+        // subtitles take the video's final name, so players find them
+        return (Files.name(this, uri) ?: Names.safe(item.title)).substringBeforeLast('.')
+    }
+
+    private fun publishSub(file: File, name: String) =
+        Files.publish(this, file, name, Files.mime(name.substringAfterLast('.'))).toString()
 
     private fun notification(text: String, percent: Int = -1): Notification {
         val manager = getSystemService(NotificationManager::class.java)
