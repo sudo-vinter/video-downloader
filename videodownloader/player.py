@@ -1,4 +1,4 @@
-"""Video player (libmpv) with Anime4K upscaling on the GPU."""
+"""Video player (libmpv) with a video enhancer (upscaling shaders) on the GPU."""
 import ctypes.util, locale, sys
 from pathlib import Path
 
@@ -21,7 +21,7 @@ DEFAULTS = {"on": False, "preset": "Mode A", "lines": "Off", "size": "VL"}
 
 
 def shader_chain(preset, lines, size):
-    """Shader order from the official Anime4K instructions."""
+    """Shader order from the instructions of the bundled shaders (see THIRD_PARTY.md)."""
     a, b = SIZES[size]
     restore = lambda s: f"Restore_CNN_{s}"
     soft = lambda s: f"Restore_CNN_Soft_{s}"
@@ -163,7 +163,7 @@ class VideoPlayer(QDialog):
         self.setWindowTitle(Path(path).stem)
         self.resize(1100, 640)
         # software decoding on purpose: with NVDEC the frames came out garbled inside this OpenGL widget,
-        # also in copy-back mode. Anime4K still runs on the GPU.
+        # also in copy-back mode. The enhancer still runs on the GPU.
         options = dict(vo="libmpv", hwdec="no", keep_open="yes", config=False,
                        load_scripts=False, input_default_bindings=False)
         try:
@@ -197,10 +197,11 @@ class VideoPlayer(QDialog):
         self.sub_panel.hide()
         self.play_btn = ui.tool("pause", self.toggle, "Play / pause (Space)", 24)
         self.mute_btn = ui.tool("volume", self.mute, "Mute (M)")
-        anime = ui.button("4K", lambda: self.toggle_panel(self.panel), tip="Anime4K upscaling", glyph="sparkle")
+        enhance = ui.button("Enhance", lambda: self.toggle_panel(self.panel), tip="Video enhancer", glyph="sparkle")
         subs_btn = ui.button("CC", lambda: self.toggle_panel(self.sub_panel), tip="Subtitles")
         subs_btn.setFocusPolicy(Qt.NoFocus)
-        anime.setFocusPolicy(Qt.NoFocus)
+        enhance.setMinimumWidth(enhance.sizeHint().width() + 10)
+        enhance.setFocusPolicy(Qt.NoFocus)
 
         self.controls = QWidget(self.video, objectName="overlay")
         self.controls.setAttribute(Qt.WA_StyledBackground)
@@ -214,7 +215,7 @@ class VideoPlayer(QDialog):
         column.addWidget(self.slider)
         bar = ui.row(self.play_btn, ui.tool("rewind", lambda: self.jump(-10), "Back 10 s"),
                      ui.tool("skip", lambda: self.jump(10), "Forward 10 s"), self.clock, None,
-                     self.mute_btn, self.volume, speed, subs_btn, anime, ui.tool("full", self.full, "Fullscreen (F)"))
+                     self.mute_btn, self.volume, speed, subs_btn, enhance, ui.tool("full", self.full, "Fullscreen (F)"))
         for child in bar.findChildren(QWidget):
             child.setFocusPolicy(Qt.NoFocus)
         column.addWidget(bar)
@@ -461,13 +462,13 @@ class VideoPlayer(QDialog):
         panel = QWidget()
         panel.setFixedWidth(290)
         lay = QVBoxLayout(panel)
-        title = QLabel("Anime4K Upscale")
+        title = QLabel("Video Enhancer")
         title.setObjectName("h2")
-        self.enable = QCheckBox("Enable Anime4K Upscale")
+        self.enable = QCheckBox("Enhance the picture")
         self.enable.setChecked(self.cfg["on"])
         self.enable.toggled.connect(lambda v: self.change("on", v))
         about = QLabel("Upscales video and enhances detail during playback using your GPU. "
-                       "Made for anime; upscaling works when the video is shown larger than its own size.")
+                       "Works best on animation; upscaling works when the video is shown larger than its own size.")
         about.setWordWrap(True)
         form = QFormLayout()
         self.combos = {}

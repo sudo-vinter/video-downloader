@@ -13,7 +13,7 @@ from .window import Main
 
 
 def main():
-    # desktop OpenGL: Anime4K's larger shaders do not link on OpenGL ES
+    # desktop OpenGL: the enhancer's larger shaders do not link on OpenGL ES
     gl = QSurfaceFormat()
     gl.setRenderableType(QSurfaceFormat.OpenGL)
     gl.setVersion(4, 6)

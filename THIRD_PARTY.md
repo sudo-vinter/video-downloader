@@ -2,7 +2,7 @@
 
 | Component | License | How it is used |
 |---|---|---|
-| [Anime4K](https://github.com/bloc97/Anime4K) shaders | MIT / Unlicense (see each file) | in `videodownloader/data/shaders` |
+| [Anime4K](https://github.com/bloc97/Anime4K) shaders | MIT / Unlicense (see each file) | video enhancer, in `videodownloader/data/shaders` |
 | [Qt](https://www.qt.io) and Qt WebEngine (Chromium) | LGPL-3.0 and others | bundled in the AppImage |
 | [PySide6](https://doc.qt.io/qtforpython/) | LGPL-3.0 | bundled in the AppImage |
 | [mpv](https://mpv.io) | GPL-2.0-or-later | bundled in the AppImage |

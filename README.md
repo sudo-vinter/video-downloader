@@ -27,7 +27,7 @@
 - Subtitles are saved next to the video (VTT, SRT, ASS, HLS and yt-dlp)
 
 **Watch**
-- mpv-based player with [Anime4K](https://github.com/bloc97/Anime4K) upscaling
+- mpv-based player with a built-in video enhancer (GPU upscaling and sharpening)
 - Subtitle look: size, color, font, outline, background, position and delay
 - Controls that hide themselves, remembered playback position
 
@@ -81,7 +81,7 @@ It is built from an up-to-date CachyOS (Arch-based) system, so it needs:
 - glibc **2.44 or newer** (Arch, CachyOS, EndeavourOS and similar)
 - a CPU with **x86-64-v3** (AVX2, roughly Intel Haswell / AMD Excavator or newer)
 
-Anime4K needs OpenGL 4.6 with either package.
+The video enhancer needs OpenGL 4.6 with either package.
 
 ## Usage
 
@@ -122,7 +122,7 @@ The Flatpak builds on any distribution with `flatpak` installed:
 |---|---|
 | `videodownloader/core.py` | Database, download queue, HLS, subtitles, yt-dlp (no GUI) |
 | `videodownloader/browser.py` | Embedded browser, media detection, pop-up handling |
-| `videodownloader/player.py` | mpv player, Anime4K, subtitle settings |
+| `videodownloader/player.py` | mpv player, video enhancer, subtitle settings |
 | `videodownloader/window.py` | Main window |
 | `packaging/` | AppImage and Flatpak build scripts |
 | `tests/` | Tests; none of them touch the internet |

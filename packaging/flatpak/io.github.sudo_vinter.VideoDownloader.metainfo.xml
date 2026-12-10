@@ -7,10 +7,10 @@
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="io.github.sudo_vinter"><name>sudo-vinter</name></developer>
   <description>
-    <p>A browser that detects videos, downloads them with their subtitles, and plays them with Anime4K upscaling.</p>
+    <p>A browser that detects videos, downloads them with their subtitles, and plays them with a built-in video enhancer.</p>
   </description>
   <launchable type="desktop-id">io.github.sudo_vinter.VideoDownloader.desktop</launchable>
   <url type="homepage">https://github.com/sudo-vinter/video-downloader</url>
   <content_rating type="oars-1.1"/>
-  <releases><release version="1.0.1" date="2026-12-10"/><release version="1.0.0" date="2026-12-10"/></releases>
+  <releases><release version="1.0.2" date="2026-12-10"/><release version="1.0.1" date="2026-12-10"/><release version="1.0.0" date="2026-12-10"/></releases>
 </component>
