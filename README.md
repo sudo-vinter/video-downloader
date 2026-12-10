@@ -4,13 +4,18 @@
 
 # Video Downloader
 
-**Browse to a video, download it, watch it. For Linux, with an [Android version](android/).**
+**Browse to a video, download it, watch it. On Linux and [Android](android/).**
 
 [![Tests](https://github.com/sudo-vinter/video-downloader/actions/workflows/tests.yml/badge.svg)](https://github.com/sudo-vinter/video-downloader/actions/workflows/tests.yml)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
-[![Download Flatpak](https://img.shields.io/badge/Download-Flatpak-4A90D9?style=for-the-badge&logo=flatpak&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.flatpak)
-[![Download AppImage](https://img.shields.io/badge/Download-AppImage-555555?style=for-the-badge&logo=appimage&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-x86_64.AppImage)
+### Download
+
+[![Download Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flatpak&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.flatpak)
+[![Download AppImage](https://img.shields.io/badge/Linux-AppImage-555555?style=for-the-badge&logo=appimage&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-x86_64.AppImage)
+[![Download for Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/download/android-v1.0.0/Video-Downloader.apk)
+
+**Flatpak**: most Linux distributions · **AppImage**: very recent rolling distributions · **APK**: Android 10+
 
 ![The built-in browser with a detected video](docs/screenshots/browser.png)
 
@@ -47,14 +52,21 @@
 
 ## Installation
 
-Two packages are published with every [release](https://github.com/sudo-vinter/video-downloader/releases/latest):
+### Android
+
+Download [Video-Downloader.apk](https://github.com/sudo-vinter/video-downloader/releases/download/android-v1.0.0/Video-Downloader.apk) on the phone and open it.
+Android asks once to allow installing apps from your browser. See the [Android README](android/README.md) for what differs from the desktop app.
+
+### Linux
+
+Two packages are published with every [desktop release](https://github.com/sudo-vinter/video-downloader/releases/latest):
 
 | Package | Runs on | Size |
 |---|---|---|
 | **[Flatpak](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.flatpak)** (recommended) | Ubuntu, Fedora, Debian, Mint, Arch and most others | about 250 MB, plus the KDE runtime |
 | **[AppImage](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-x86_64.AppImage)** | very recent rolling distributions only | about 410 MB, nothing to install |
 
-### Flatpak
+#### Flatpak
 
 [Set up Flatpak with Flathub](https://flathub.org/setup) if you have not already, then:
 
@@ -67,7 +79,7 @@ It also appears in your application menu. The sandbox can write to your Videos f
 
 To uninstall: `flatpak uninstall --user io.github.sudo_vinter.VideoDownloader`
 
-### AppImage
+#### AppImage
 
 ```sh
 chmod +x Video-Downloader-x86_64.AppImage
