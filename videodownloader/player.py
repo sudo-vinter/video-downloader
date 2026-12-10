@@ -41,7 +41,7 @@ def shader_chain(preset, lines, size):
 
 def load_mpv():
     """In the packaged app find_library cannot see the bundled libmpv, so point at it."""
-    bundled = Path(getattr(sys, "_MEIPASS", "/nonexistent")) / "libmpv.so.2"
+    bundled = Path(getattr(sys, "_MEIPASS", "/app/lib")) / "libmpv.so.2"  # AppImage, or Flatpak
     original = ctypes.util.find_library
     if bundled.is_file():
         ctypes.util.find_library = lambda name: str(bundled) if name == "mpv" else original(name)
@@ -164,8 +164,12 @@ class VideoPlayer(QDialog):
         self.resize(1100, 640)
         # software decoding on purpose: with NVDEC the frames came out garbled inside this OpenGL widget,
         # also in copy-back mode. Anime4K still runs on the GPU.
-        self.mpv = mpv.MPV(vo="libmpv", hwdec="no", keep_open="yes", config=False,
-                           load_scripts=False, ytdl=False, input_default_bindings=False, osc=False)
+        options = dict(vo="libmpv", hwdec="no", keep_open="yes", config=False,
+                       load_scripts=False, input_default_bindings=False)
+        try:
+            self.mpv = mpv.MPV(**options, ytdl=False, osc=False)
+        except AttributeError:  # an mpv built without Lua (the Flatpak) has neither option
+            self.mpv = mpv.MPV(**options)
         self.video = VideoWidget(mpv, self.mpv)
         self.video.on_ready = self.start
 

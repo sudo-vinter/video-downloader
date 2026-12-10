@@ -1,0 +1,61 @@
+{
+  "app-id": "io.github.sudo_vinter.VideoDownloader",
+  "runtime": "org.kde.Platform",
+  "runtime-version": "6.10",
+  "sdk": "org.kde.Sdk",
+  "base": "io.qt.PySide.BaseApp",
+  "base-version": "6.10",
+  "command": "video-downloader",
+  "finish-args": [
+    "--share=network",
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--socket=pulseaudio",
+    "--device=dri",
+    "--filesystem=xdg-videos"
+  ],
+  "cleanup-commands": ["/app/cleanup-BaseApp.sh"],
+  "cleanup": ["/include", "/lib/pkgconfig", "*.la", "*.a"],
+  "modules": [
+    {
+      "name": "libass",
+      "config-opts": ["--disable-static"],
+      "sources": [{"type": "git", "url": "https://github.com/libass/libass.git", "tag": "0.17.5",
+                   "commit": "4a05d8127f525943ebf45fdc6497c9e665947f0d"}]
+    },
+    {
+      "name": "libplacebo",
+      "buildsystem": "meson",
+      "config-opts": ["-Ddemos=false", "-Dvulkan=disabled"],
+      "sources": [{"type": "git", "url": "https://code.videolan.org/videolan/libplacebo.git", "tag": "v7.360.1",
+                   "commit": "cee9b076f2c63104ccfd497fa79c39a867293ec4"}]
+    },
+    {
+      "name": "mpv",
+      "buildsystem": "meson",
+      "config-opts": ["-Dlibmpv=true", "-Dcplayer=false", "-Dlua=disabled", "-Djavascript=disabled",
+                      "-Dmanpage-build=disabled", "-Dlibarchive=disabled", "-Dgl=enabled", "-Dvulkan=disabled"],
+      "sources": [{"type": "git", "url": "https://github.com/mpv-player/mpv.git", "tag": "v0.41.0",
+                   "commit": "41f6a645068483470267271e1d09966ca3b9f413"}]
+    },
+    "python-deps.json",
+    {
+      "name": "video-downloader",
+      "buildsystem": "simple",
+      "build-commands": [
+        "mkdir -p /app/lib/video-downloader && cp -r videodownloader /app/lib/video-downloader/",
+        "install -Dm755 video-downloader.sh /app/bin/video-downloader",
+        "install -Dm644 videodownloader/data/icon.svg /app/share/icons/hicolor/scalable/apps/io.github.sudo_vinter.VideoDownloader.svg",
+        "install -Dm644 io.github.sudo_vinter.VideoDownloader.desktop -t /app/share/applications",
+        "install -Dm644 io.github.sudo_vinter.VideoDownloader.metainfo.xml -t /app/share/metainfo"
+      ],
+      "sources": [
+        {"type": "dir", "path": "../../videodownloader", "dest": "videodownloader", "skip": ["__pycache__"]},
+        {"type": "file", "path": "video-downloader.sh"},
+        {"type": "file", "path": "io.github.sudo_vinter.VideoDownloader.desktop"},
+        {"type": "file", "path": "io.github.sudo_vinter.VideoDownloader.metainfo.xml"}
+      ]
+    }
+  ]
+}

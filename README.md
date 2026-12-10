@@ -44,6 +44,24 @@
 
 ## Installation
 
+| Your system | Use |
+|---|---|
+| Ubuntu, Fedora, Debian, Mint and most others | [Flatpak](#flatpak) |
+| Arch, CachyOS and other very recent rolling distributions | Flatpak or [AppImage](#appimage) |
+
+### Flatpak
+
+Download `Video-Downloader.flatpak` from [Releases](https://github.com/sudo-vinter/video-downloader/releases), then:
+
+```sh
+flatpak install --user Video-Downloader.flatpak
+flatpak run io.github.sudo_vinter.VideoDownloader
+```
+
+It also appears in your application menu. The KDE runtime it needs is fetched from Flathub, so [Flatpak with Flathub](https://flathub.org/setup) has to be set up. The sandbox can write to your Videos folder only; keep the download folder inside it. Its settings and library live in `~/.var/app/io.github.sudo_vinter.VideoDownloader`.
+
+### AppImage
+
 Download `Video-Downloader-x86_64.AppImage` from [Releases](https://github.com/sudo-vinter/video-downloader/releases), then:
 
 ```sh
@@ -52,8 +70,6 @@ chmod +x Video-Downloader-x86_64.AppImage
 ```
 
 To get it into your application menu, open **Settings → Application menu**.
-
-### AppImage requirements
 
 The AppImage is built from an up-to-date CachyOS (Arch-based) system, so it is **not portable to every distribution**:
 
@@ -78,7 +94,7 @@ The AppImage is built from an up-to-date CachyOS (Arch-based) system, so it is *
 
 ## Building from source
 
-The build needs an Arch-based distribution, because the PyPI builds of PySide6 cannot play H.264/AAC. The script takes the codec-enabled Qt WebEngine and mpv from the official Arch archive, checks their signatures and unpacks them into `.deps/`. Nothing is installed system-wide.
+The AppImage build needs an Arch-based distribution, because the PyPI builds of PySide6 cannot play H.264/AAC. The script takes the codec-enabled Qt WebEngine and mpv from the official Arch archive, checks their signatures and unpacks them into `.deps/`. Nothing is installed system-wide.
 
 ```sh
 sudo pacman -S --needed python qt6-base qt6-declarative qt6-multimedia qt6-svg
@@ -86,6 +102,12 @@ git clone https://github.com/sudo-vinter/video-downloader.git
 cd video-downloader
 ./packaging/build.sh      # result: dist/Video-Downloader-x86_64.AppImage
 ./run.sh                  # or run from source
+```
+
+The Flatpak builds on any distribution with `flatpak` installed:
+
+```sh
+./packaging/build-flatpak.sh   # installs it and writes dist/Video-Downloader.flatpak
 ```
 
 ## Project layout
@@ -96,7 +118,7 @@ cd video-downloader
 | `videodownloader/browser.py` | Embedded browser, media detection, pop-up handling |
 | `videodownloader/player.py` | mpv player, Anime4K, subtitle settings |
 | `videodownloader/window.py` | Main window |
-| `packaging/` | AppImage build scripts |
+| `packaging/` | AppImage and Flatpak build scripts |
 | `tests/` | Tests; none of them touch the internet |
 
 ## Data and privacy

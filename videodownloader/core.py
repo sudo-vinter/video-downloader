@@ -4,7 +4,9 @@ import urllib.error, urllib.request
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
 
-DATA = Path(os.environ.get("VD_DATA") or Path.home() / ".local/share/video-downloader")
+# XDG_DATA_HOME matters inside Flatpak, where only the app's own data folder is writable
+DATA = Path(os.environ.get("VD_DATA")
+            or Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "video-downloader")
 THREADS = 3      # connections per download
 MAX_JOBS = 3
 SUB_EXT = (".vtt", ".srt", ".ass", ".ssa", ".ttml")

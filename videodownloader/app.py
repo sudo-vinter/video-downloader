@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication
 
 from . import core, ui
 from .player import VideoPlayer
-from .resources import ICON
+from .resources import FLATPAK, ICON
 from .window import Main
 
 
@@ -21,6 +21,7 @@ def main():
     QSurfaceFormat.setDefaultFormat(gl)
     app = QApplication(sys.argv)
     app.setApplicationName("video-downloader")
+    app.setDesktopFileName("io.github.sudo_vinter.VideoDownloader" if FLATPAK else "video-downloader")
     app.setDesktopFileName("video-downloader")
     app.setWindowIcon(QIcon(str(ICON)))
     app.setStyle("Fusion")

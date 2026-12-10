@@ -11,6 +11,7 @@ from PySide6.QtWidgets import *
 from . import core, desktop, naming, ui
 from .browser import HOOK, Tab
 from .player import VideoPlayer
+from .resources import FLATPAK
 from .ui import button, card, label, row, tool
 from .widgets import Chooser, DownloadCard, ImageViewer, confirm, size_text
 
@@ -958,7 +959,8 @@ color:{ui.TEXT};text-decoration:none;border:1px solid {ui.LINE}}}</style>
         for c in (card(label("Downloads", "h2"), folder, row(button("Change folder", pick, glyph="folder"), None)),
                   card(label("Subtitles", "h2"), subs, auto, row(langs, None),
                        label("Their look is set in the player, under the Subtitles button.", "dim")),
-                  card(label("Application menu", "h2"), row(menu_button, None), menu_hint),
+                  # Flatpak adds its own menu entry
+                  *([] if FLATPAK else [card(label("Application menu", "h2"), row(menu_button, None), menu_hint)]),
                   card(label("Browser", "h2"), block, clip,
                        row(button("Clear browsing data", wipe, glyph="trash"), None)),
                   card(label("Keyboard shortcuts", "h2"), label(keys, "dim", True)),

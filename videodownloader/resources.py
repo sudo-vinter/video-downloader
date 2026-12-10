@@ -6,3 +6,4 @@ _base = Path(sys._MEIPASS) / "videodownloader" if hasattr(sys, "_MEIPASS") else 
 DATA_DIR = _base / "data"
 ICON = DATA_DIR / "icon.svg"
 SHADERS = DATA_DIR / "shaders"
+FLATPAK = Path("/.flatpak-info").is_file()
