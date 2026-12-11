@@ -11,10 +11,10 @@
 
 ### Download
 
-[![Download for Windows](https://img.shields.io/badge/Windows-Installer-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/download/windows-v1.0.0/Video-Downloader-Setup.exe)
+[![Download for Windows](https://img.shields.io/badge/Windows-Installer-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-Setup.exe)
 [![Download Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flatpak&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.flatpak)
 [![Download AppImage](https://img.shields.io/badge/Linux-AppImage-555555?style=for-the-badge&logo=appimage&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-x86_64.AppImage)
-[![Download for Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/download/android-v1.0.0/Video-Downloader.apk)
+[![Download for Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.apk)
 
 **Windows**: 10 or 11, 64-bit · **Flatpak**: most Linux distributions · **AppImage**: very recent rolling distributions · **APK**: Android 10+
 
@@ -55,13 +55,13 @@
 
 ### Windows
 
-Download [Video-Downloader-Setup.exe](https://github.com/sudo-vinter/video-downloader/releases/download/windows-v1.0.0/Video-Downloader-Setup.exe) and run it. It installs for your user only and needs no administrator rights; a portable [zip](https://github.com/sudo-vinter/video-downloader/releases/download/windows-v1.0.0/Video-Downloader-windows.zip) is also available. Windows may show a SmartScreen warning because the installer is not code-signed: choose **More info**, then **Run anyway**.
+Download [Video-Downloader-Setup.exe](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-Setup.exe) and run it. It installs for your user only and needs no administrator rights; a portable [zip](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-windows.zip) is also available. Windows may show a SmartScreen warning because the installer is not code-signed: choose **More info**, then **Run anyway**.
 
 Every feature of the Linux version is there. One difference: the browser engine that comes with the Windows build cannot play H.264/AAC video itself, so a video may not play inside the built-in browser. It is still found and downloaded, and the built-in player plays it.
 
 ### Android
 
-Download [Video-Downloader.apk](https://github.com/sudo-vinter/video-downloader/releases/download/android-v1.0.0/Video-Downloader.apk) on the phone and open it.
+Download [Video-Downloader.apk](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.apk) on the phone and open it.
 Android asks once to allow installing apps from your browser. See the [Android README](android/README.md) for what differs from the desktop app.
 
 ### Linux
