@@ -18,6 +18,8 @@
 
 **Windows**: 10 or 11, 64-bit · **Flatpak**: most Linux distributions · **AppImage**: very recent rolling distributions · **APK**: Android 10+
 
+**Code signing:** the Windows installer will be signed by the [SignPath Foundation](https://signpath.org) once this project is approved by them. Until then Windows shows a SmartScreen warning. Every release comes with `SHA256SUMS`, which the apps check before they update themselves.
+
 ![The built-in browser with a detected video](docs/screenshots/browser.png)
 
 </div>
@@ -151,7 +153,7 @@ The Flatpak builds on any distribution with `flatpak` installed:
 
 ## Data and privacy
 
-The app has no telemetry and no account. Settings, history and the download list live in `~/.local/share/video-downloader`. The PIN only locks the private folder inside the app; **files are not encrypted**.
+The app has no telemetry and no account. The only connection it makes on its own is a check for a newer version on GitHub, at most once a day (it can be turned off in Settings). Settings, history and the download list live in `~/.local/share/video-downloader` (`%LOCALAPPDATA%\video-downloader` on Windows, inside the app's private folder on Android). The PIN only locks the private folder inside the app; **files are not encrypted**.
 
 To block more hosts, add them one per line to `~/.local/share/video-downloader/blocklist.txt`.
 
