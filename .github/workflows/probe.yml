@@ -1,5 +1,8 @@
 name: Probe
-on: workflow_dispatch
+on:
+  push:
+    branches: [windows-codecs]
+    paths: [".github/workflows/probe.yml", "tools/probe_codecs.py"]
 jobs:
   probe:
     runs-on: windows-latest
