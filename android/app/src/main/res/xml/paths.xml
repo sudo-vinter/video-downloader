@@ -1,3 +1,4 @@
 <paths>
     <files-path name="private" path="private/" />
+    <cache-path name="update" path="update/" />
 </paths>

@@ -120,7 +120,9 @@ class MainActivity : Activity(), Browser.Host {
         show(0)
         newTab(null)
         open(intent)
-        Thread { runCatching { YtDlp.init(this) } }.start()  // unpacking Python takes a moment the first time
+        Thread { runCatching { YtDlp.init(this) } }.start()
+        if (prefs.getBoolean("auto_update", true) && System.currentTimeMillis() - prefs.getLong("update_checked", 0) > 86_400_000)
+            checkUpdate(false)  // unpacking Python takes a moment the first time
 
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
@@ -444,6 +446,41 @@ class MainActivity : Activity(), Browser.Host {
             }.show()
     }
 
+    private fun checkUpdate(manual: Boolean) {
+        Thread {
+            val current = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+            // test builds can point at a local server; release builds always ask GitHub
+            if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
+                prefs.getString("update_api", null)?.let { Updater.api = it }
+            val result = runCatching { Updater.check(current) }
+            prefs.edit().putLong("update_checked", System.currentTimeMillis()).apply()
+            runOnUiThread {
+                val release = result.getOrNull()
+                when {
+                    result.isFailure -> if (manual) Toast.makeText(this, "Could not reach GitHub", Toast.LENGTH_LONG).show()
+                    release == null -> if (manual) Toast.makeText(this, "You have the latest version ($current)", Toast.LENGTH_SHORT).show()
+                    else -> dialog().setTitle("Version ${release.version} is available")
+                        .setMessage("Download and install it now? Your downloads and settings are kept.")
+                        .setNegativeButton("Later", null)
+                        .setPositiveButton("Update") { _, _ -> installUpdate(release) }.show()
+                }
+            }
+        }.start()
+    }
+
+    private fun installUpdate(release: Updater.Release) {
+        Toast.makeText(this, "Downloading the update…", Toast.LENGTH_LONG).show()
+        Thread {
+            val result = runCatching { Updater.download(this, release) {} }
+            runOnUiThread {
+                result.onSuccess {
+                    if (!Updater.install(this, it)) Toast.makeText(this, "Allow installs from this app, then press Update again",
+                        Toast.LENGTH_LONG).show()
+                }.onFailure { Toast.makeText(this, "Update failed: ${it.message}", Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
     private fun settings() = Ui.column(this).apply {
         val pad = Ui.dp(context, 20)
         setPadding(pad, pad, pad, pad)
@@ -469,6 +506,9 @@ class MainActivity : Activity(), Browser.Host {
         }, Ui.wide())
         option("Block ads and pop-ups", "block") { on -> pagesOpen.forEach { it.blocking = on } }
         option("Offer to open or download copied links", "clipboard")
+        option("Check for updates automatically (contacts GitHub once a day)", "auto_update")
+        addView(Ui.button(context, "Check for updates") { checkUpdate(true) }, Ui.wide(Ui.dp(context, 8)))
+        addView(Ui.label(context, "Version ${packageManager.getPackageInfo(packageName, 0).versionName}", 13f, Ui.dim))
         addView(Ui.button(context, "Clear browsing data") {
             history.clear()
             CookieManager.getInstance().removeAllCookies(null)

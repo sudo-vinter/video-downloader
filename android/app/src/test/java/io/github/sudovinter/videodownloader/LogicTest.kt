@@ -132,4 +132,14 @@ class LogicTest {
         val hook = File(root, "videodownloader/browser.py").readText().substringAfter("HOOK = r\"\"\"").substringBefore("\"\"\"")
         assertEquals(hook.trim(), File("src/main/assets/hook.js").readText().trim())
     }
+
+    @Test
+    fun updatesCompareVersionsAndCheckFiles() {
+        assert(Updater.newer("1.10.0", "1.9.9") && Updater.newer("2.0", "1.9.9") && !Updater.newer("1.0.0", "1.0.0"))
+        val file = java.io.File.createTempFile("pkg", ".apk").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val sum = java.security.MessageDigest.getInstance("SHA-256").digest(byteArrayOf(1, 2, 3)).joinToString("") { "%02x".format(it) }
+        assert(Updater.checksumOk(file, "$sum  Video-Downloader.apk\n", "Video-Downloader.apk"))
+        assert(!Updater.checksumOk(file, "${"0".repeat(64)}  Video-Downloader.apk\n", "Video-Downloader.apk"))
+        assert(!Updater.checksumOk(file, "$sum  other.apk\n", "Video-Downloader.apk"))
+    }
 }
