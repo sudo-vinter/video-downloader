@@ -1,0 +1,34 @@
+name: Probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: windows-latest
+    env:
+      QT_OPENGL: software
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install PySide6 aqtinstall
+      - name: PyPI wheel
+        run: python tools/probe_codecs.py
+      - name: Qt versions
+        run: |
+          python -c "import PySide6; print(PySide6.__version__)"
+          aqt list-qt windows desktop --arch 6.12.1
+          aqt list-qt windows desktop --modules 6.12.1 win64_msvc2022_64
+      - name: Official Qt binaries
+        run: |
+          aqt install-qt windows desktop 6.12.1 win64_msvc2022_64 -m qtwebengine qtpositioning qtwebchannel -O C:\Qt
+          Get-ChildItem C:\Qt\6.12.1\msvc2022_64\bin\Qt6WebEngineCore.dll | Select Length
+          $site = python -c "import PySide6, os; print(os.path.dirname(PySide6.__file__))"
+          Get-ChildItem "$site\Qt6WebEngineCore.dll" | Select Length
+      - name: Wheel with official WebEngine
+        run: |
+          $site = python -c "import PySide6, os; print(os.path.dirname(PySide6.__file__))"
+          $qt = "C:\Qt\6.12.1\msvc2022_64"
+          Copy-Item "$qt\bin\Qt6WebEngineCore.dll" $site -Force
+          Copy-Item "$qt\bin\QtWebEngineProcess.exe" $site -Force
+          Copy-Item "$qt\resources\*" "$site\resources" -Force
+          python tools/probe_codecs.py
