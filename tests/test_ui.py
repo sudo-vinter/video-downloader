@@ -3,7 +3,7 @@ Needs the unpacked system libraries: `. .deps/env.sh` first."""
 import os, subprocess, sys, tempfile, threading, time, http.server
 from functools import partial
 from pathlib import Path
-tmp = Path(tempfile.mkdtemp()); os.environ.update(VD_DATA=str(tmp / "d"), QT_QPA_PLATFORM="offscreen")
+tmp = Path(tempfile.mkdtemp()); os.environ.update(VD_DATA=str(tmp / "d"), QT_QPA_PLATFORM="offscreen", VD_NO_UPDATE="1")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from videodownloader import app as vapp, core, player, ui, widgets, window
 from PySide6.QtWidgets import QApplication

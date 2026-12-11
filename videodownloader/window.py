@@ -8,7 +8,7 @@ from PySide6.QtGui import QDesktopServices, QIcon, QKeySequence, QPixmap, QShort
 from PySide6.QtWebEngineCore import QWebEngineProfile, QWebEngineScript
 from PySide6.QtWidgets import *
 
-from . import core, desktop, naming, ui
+from . import __version__, core, desktop, naming, ui, updates
 from .browser import CLAIM_CODECS, HOOK, Tab
 from .player import VideoPlayer
 from .resources import FLATPAK
@@ -28,6 +28,8 @@ BROWSER, DOWNLOADS, LIBRARY, PRIVATE, SETTINGS = range(5)
 class Signals(QObject):
     thumb = Signal(int)
     converted = Signal(str)
+    update_found = Signal(object, bool)   # release (or None), asked by the user
+    update_done = Signal(str)
 
 
 class Main(QMainWindow):
@@ -41,6 +43,8 @@ class Main(QMainWindow):
         self.signals = Signals()
         self.signals.thumb.connect(self.thumb_ready)
         self.signals.converted.connect(self.conversion_done)
+        self.signals.update_found.connect(self.update_found)
+        self.signals.update_done.connect(self.update_done)
         self.setWindowTitle("Video Downloader")
         self.setAcceptDrops(True)
         self.resize(1200, 780)
@@ -70,6 +74,9 @@ class Main(QMainWindow):
         QApplication.clipboard().dataChanged.connect(self.clipboard)
         self.new_tab()
         self.tick()
+        if updates.kind() and self.db.get("auto_update", True) and not os.environ.get("VD_NO_UPDATE") \
+                and time.time() - self.db.get("update_checked", 0) > 86400:
+            QTimer.singleShot(8000, lambda: self.check_updates(False))
 
     def setup_profile(self):
         self.profile = QWebEngineProfile("video-downloader", self)
@@ -899,6 +906,44 @@ color:{ui.TEXT};text-decoration:none;border:1px solid {ui.LINE}}}</style>
         if r and self.move_file(r, self.db.folder(), 0):
             self.toast.show_message("Restored to the library")
 
+    # ── updates ───────────────────────────────────────────
+    def check_updates(self, manual):
+        def work():
+            try:
+                release = updates.check()
+                self.db.set("update_checked", time.time())
+                self.signals.update_found.emit(release, manual)
+            except (OSError, ValueError, KeyError):
+                if manual:
+                    self.signals.update_done.emit("Could not reach GitHub. Check your connection.")
+        threading.Thread(target=work, daemon=True).start()
+
+    def update_found(self, release, manual):
+        if not release:
+            return manual and self.toast.show_message(f"You have the latest version ({__version__})")
+        self.release = release
+        self.toast.show_message(f"Version {release['version']} is available", "Update", self.start_update, 20)
+
+    def start_update(self):
+        release = self.release
+        if updates.kind() == "flatpak":  # a sandbox cannot replace itself
+            return QDesktopServices.openUrl(QUrl(updates.PAGE))
+        self.toast.show_message("Downloading the update…", seconds=600)
+
+        def work():
+            try:
+                package = updates.download(release, core.DATA / "update")
+                self.signals.update_done.emit(updates.install(package))
+            except Exception as e:
+                self.signals.update_done.emit(f"Update failed: {e}")
+        threading.Thread(target=work, daemon=True).start()
+
+    def update_done(self, message):
+        if message == "restart":  # the Windows installer is open
+            self.close()
+            return QApplication.quit()
+        self.toast.show_message(message, seconds=10)
+
     # ── settings ──────────────────────────────────────────
     def settings_page(self):
         w, lay = self.page_frame("Settings")
@@ -954,6 +999,9 @@ color:{ui.TEXT};text-decoration:none;border:1px solid {ui.LINE}}}</style>
                 self.db.run("delete from history")
                 self.toast.show_message("Browsing data cleared")
 
+        auto_update = QCheckBox("Check for updates automatically (contacts GitHub once a day)")
+        auto_update.setChecked(self.db.get("auto_update", True))
+        auto_update.toggled.connect(lambda v: self.db.set("auto_update", v))
         keys = ("Ctrl+L address  ·  Ctrl+T new tab  ·  Ctrl+W close tab  ·  Ctrl+D download  ·  Ctrl+1–5 sections\n"
                 "Player: Space pause  ·  ← → or mouse wheel seek  ·  ↑ ↓ volume  ·  F fullscreen  ·  M mute  ·  H hide controls  ·  V subtitles")
         for c in (card(label("Downloads", "h2"), folder, row(button("Change folder", pick, glyph="folder"), None)),
@@ -963,6 +1011,8 @@ color:{ui.TEXT};text-decoration:none;border:1px solid {ui.LINE}}}</style>
                   *([] if FLATPAK or core.WINDOWS else [card(label("Application menu", "h2"), row(menu_button, None), menu_hint)]),
                   card(label("Browser", "h2"), block, clip,
                        row(button("Clear browsing data", wipe, glyph="trash"), None)),
+                  card(label("Updates", "h2"), label(f"Version {__version__}", "dim"), auto_update,
+                       row(button("Check for updates", lambda: self.check_updates(True), glyph="reload"), None)),
                   card(label("Keyboard shortcuts", "h2"), label(keys, "dim", True)),
                   label("Only download content you have the right to. DRM-protected content is not supported.",
                         "dim", True)):
