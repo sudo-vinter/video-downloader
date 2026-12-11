@@ -16,11 +16,6 @@ jobs:
       - run: pip install PySide6 aqtinstall
       - name: PyPI wheel
         run: python tools/probe_codecs.py
-      - name: Qt versions
-        run: |
-          python -c "import PySide6; print(PySide6.__version__)"
-          aqt list-qt windows desktop --arch 6.12.1
-          aqt list-qt windows desktop --modules 6.12.1 win64_msvc2022_64
       - name: Official Qt binaries
         run: |
           aqt install-qt windows desktop 6.12.1 win64_msvc2022_64 -m qtwebengine qtpositioning qtwebchannel -O C:\Qt
