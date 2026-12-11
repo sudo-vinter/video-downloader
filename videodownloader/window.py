@@ -9,7 +9,7 @@ from PySide6.QtWebEngineCore import QWebEngineProfile, QWebEngineScript
 from PySide6.QtWidgets import *
 
 from . import core, desktop, naming, ui
-from .browser import HOOK, Tab
+from .browser import CLAIM_CODECS, HOOK, Tab
 from .player import VideoPlayer
 from .resources import FLATPAK
 from .ui import button, card, label, row, tool
@@ -79,7 +79,7 @@ class Main(QMainWindow):
         self.profile.setHttpUserAgent(self.ua)
         hook = QWebEngineScript()
         hook.setName("media-hook")
-        hook.setSourceCode(HOOK)
+        hook.setSourceCode(CLAIM_CODECS + HOOK if core.WINDOWS else HOOK)
         hook.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
         hook.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
         hook.setRunsOnSubFrames(True)
@@ -959,8 +959,8 @@ color:{ui.TEXT};text-decoration:none;border:1px solid {ui.LINE}}}</style>
         for c in (card(label("Downloads", "h2"), folder, row(button("Change folder", pick, glyph="folder"), None)),
                   card(label("Subtitles", "h2"), subs, auto, row(langs, None),
                        label("Their look is set in the player, under the Subtitles button.", "dim")),
-                  # Flatpak adds its own menu entry
-                  *([] if FLATPAK else [card(label("Application menu", "h2"), row(menu_button, None), menu_hint)]),
+                  # Flatpak and the Windows installer add their own menu entry
+                  *([] if FLATPAK or core.WINDOWS else [card(label("Application menu", "h2"), row(menu_button, None), menu_hint)]),
                   card(label("Browser", "h2"), block, clip,
                        row(button("Clear browsing data", wipe, glyph="trash"), None)),
                   card(label("Keyboard shortcuts", "h2"), label(keys, "dim", True)),

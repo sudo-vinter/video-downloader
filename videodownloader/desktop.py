@@ -38,7 +38,7 @@ def install(program):
         "[Desktop Entry]\nType=Application\nName=Video Downloader\n"
         "Comment=Find, download and watch videos\n"
         f"Exec={_quote(program)}\nIcon={NAME}\nTerminal=false\n"
-        f"Categories=AudioVideo;Video;\nStartupWMClass={NAME}\n")
+        f"Categories=AudioVideo;Video;\nStartupWMClass={NAME}\n", encoding="utf-8")
     _refresh()
 
 

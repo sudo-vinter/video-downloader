@@ -65,6 +65,21 @@ HOOK = r"""
 })();
 """
 
+# The WebEngine in the Windows wheels cannot decode H.264/AAC, and players then never ask for their video.
+# Claiming support makes them request it, so it can be found and downloaded. YouTube is left alone:
+# it has other formats that do play.
+CLAIM_CODECS = r"""
+(() => {
+  const M = window.MediaSource, codec = /avc1|avc3|mp4a/i;
+  if (!M || /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)
+      || M.isTypeSupported('video/mp4; codecs="avc1.64001f"')) return;
+  const real = M.isTypeSupported.bind(M), can = HTMLMediaElement.prototype.canPlayType;
+  M.isTypeSupported = t => codec.test(t) || real(t);
+  HTMLMediaElement.prototype.canPlayType = function (t) { return codec.test(t) ? 'probably' : can.call(this, t) };
+})();
+"""
+
+
 class Sniffer(QWebEngineUrlRequestInterceptor):
     """Sees every request (service workers too): reports media, blocks ads."""
     found = Signal(str, str, str)

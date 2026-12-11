@@ -2,17 +2,23 @@
 import os, sys
 from pathlib import Path
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QIcon, QSurfaceFormat
+from PySide6.QtQuick import QQuickWindow, QSGRendererInterface
 from PySide6.QtWidgets import QApplication
 
-from . import core, ui
+from . import core, ui, windows
 from .player import VideoPlayer
 from .resources import FLATPAK, ICON
 from .window import Main
 
 
 def main():
+    if core.WINDOWS:
+        windows.prepare()
+        # the player (OpenGL) and the browser share one window
+        QQuickWindow.setGraphicsApi(QSGRendererInterface.OpenGL)
+        QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     # desktop OpenGL: the enhancer's larger shaders do not link on OpenGL ES
     gl = QSurfaceFormat()
     gl.setRenderableType(QSurfaceFormat.OpenGL)
@@ -22,7 +28,6 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName("video-downloader")
     app.setDesktopFileName("io.github.sudo_vinter.VideoDownloader" if FLATPAK else "video-downloader")
-    app.setDesktopFileName("video-downloader")
     app.setWindowIcon(QIcon(str(ICON)))
     app.setStyle("Fusion")
     app.setStyleSheet(ui.stylesheet(core.DATA / "ui"))

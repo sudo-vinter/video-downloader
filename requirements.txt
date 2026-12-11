@@ -3,4 +3,5 @@ imageio-ffmpeg
 deno
 python-mpv
 pyinstaller
-patchelf
+patchelf; sys_platform == "linux"
+PySide6; sys_platform == "win32"

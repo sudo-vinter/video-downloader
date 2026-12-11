@@ -1,5 +1,5 @@
 """Video player (libmpv) with a video enhancer (upscaling shaders) on the GPU."""
-import ctypes.util, locale, sys
+import ctypes.util, locale, os, sys
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QEvent, QPoint, QTimer, Qt, Signal
@@ -41,6 +41,8 @@ def shader_chain(preset, lines, size):
 
 def load_mpv():
     """In the packaged app find_library cannot see the bundled libmpv, so point at it."""
+    if sys.platform == "win32":  # python-mpv searches PATH for the DLL
+        os.environ["PATH"] = getattr(sys, "_MEIPASS", str(Path.cwd())) + os.pathsep + os.environ["PATH"]
     bundled = Path(getattr(sys, "_MEIPASS", "/app/lib")) / "libmpv.so.2"  # AppImage, or Flatpak
     original = ctypes.util.find_library
     if bundled.is_file():
@@ -53,7 +55,8 @@ def load_mpv():
 
 
 COLORS = {"White": "#FFFFFF", "Yellow": "#FFE34D", "Green": "#7CFC8A", "Cyan": "#6FE7FF", "Pink": "#FF9ACB"}
-FONTS = ["sans-serif", "serif", "monospace", "Noto Sans", "DejaVu Sans", "Liberation Serif"]
+FONTS = ["sans-serif", "serif", "monospace",
+         *(["Arial", "Segoe UI", "Verdana"] if sys.platform == "win32" else ["Noto Sans", "DejaVu Sans", "Liberation Serif"])]
 STYLE_DEFAULTS = {"size": 46, "color": "White", "outline": 3, "background": 0, "position": 100,
                   "bold": False, "font": "sans-serif", "force": False}
 

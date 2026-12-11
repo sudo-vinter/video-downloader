@@ -1,5 +1,9 @@
 # Changelog
 
+## Windows
+- First version for Windows 10 and 11: installer and portable zip, with the same features as the Linux version.
+- Text files are always read and written as UTF-8, and Windows' reserved file names (`CON`, `NUL` …) are avoided.
+
 ## Android
 - First version of the Android app: browser, direct, HLS and yt-dlp downloads with subtitles, library,
   MP3 extraction and private folder.

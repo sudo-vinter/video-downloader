@@ -1,0 +1,48 @@
+name: Windows
+on:
+  push:
+    paths: ["videodownloader/**", "packaging/**", "tests/**", "requirements*.txt", ".github/workflows/windows.yml"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      QT_OPENGL: software  # the runners have no GPU
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python tests/test_units.py
+      - run: python tests/test_core.py
+      - run: python packaging/windows/build.py
+      - name: Check the built program
+        shell: pwsh
+        run: |
+          $env:VD_DATA = "$env:RUNNER_TEMP\vd"
+          $env:VD_SMOKE = "$env:RUNNER_TEMP\smoke.png"
+          $env:VD_PLAY = "$env:RUNNER_TEMP\clip.mp4"
+          $env:PYTHONUTF8 = ""
+          $ffmpeg = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+          & $ffmpeg -loglevel error -f lavfi -i testsrc=d=8 -f lavfi -i sine=d=8 -c:v libx264 -c:a aac $env:VD_PLAY
+          $p = Start-Process "dist\Video Downloader\Video Downloader.exe" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host "timed out" }
+          Get-Content "$env:VD_DATA\app.log"
+          if (-not (Select-String -Path "$env:VD_DATA\app.log" -Pattern "SMOKE ffmpeg True deno True" -Quiet)) { exit 1 }
+          if (-not (Select-String -Path "$env:VD_DATA\app.log" -Pattern "SMOKE player position [0-9]" -Quiet)) { exit 1 }
+      - name: Interface test
+        shell: bash
+        run: python tests/test_ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            dist/Video-Downloader-Setup.exe
+            dist/Video-Downloader-windows.zip
+            ${{ runner.temp }}/smoke.png*

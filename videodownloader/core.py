@@ -4,9 +4,17 @@ import urllib.error, urllib.request
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, unquote
 
-# XDG_DATA_HOME matters inside Flatpak, where only the app's own data folder is writable
-DATA = Path(os.environ.get("VD_DATA")
-            or Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "video-downloader")
+WINDOWS = sys.platform == "win32"
+
+
+def _data_home():
+    if WINDOWS:
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local")
+    # XDG_DATA_HOME matters inside Flatpak, where only the app's own data folder is writable
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+
+
+DATA = Path(os.environ.get("VD_DATA") or _data_home() / "video-downloader")
 THREADS = 3      # connections per download
 MAX_JOBS = 3
 SUB_EXT = (".vtt", ".srt", ".ass", ".ssa", ".ttml")
@@ -25,7 +33,7 @@ def ffmpeg():
 
 
 def deno():
-    local = Path(getattr(sys, "_MEIPASS", "")) / "deno"
+    local = Path(getattr(sys, "_MEIPASS", "")) / ("deno.exe" if WINDOWS else "deno")
     if local.is_file():
         return str(local)
     try:
@@ -95,6 +103,9 @@ class DB:
 
 def safe_name(title, ext):
     name = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", title or "").strip(" .")[:120] or "video"
+    # Windows refuses its old device names, with any extension
+    if re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", name):
+        name = "_" + name
     return f"{name}.{ext}"
 
 
@@ -325,7 +336,7 @@ class Job(threading.Thread):
 
     def ranged(self, url, part, size):
         state_file = self.work / "ranges.json"
-        state = json.loads(state_file.read_text()) if state_file.exists() and part.exists() else None
+        state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() and part.exists() else None
         if not state or state["size"] != size:
             step = size // THREADS
             state = {"size": size, "parts": [[i * step, i * step, size if i == THREADS - 1 else (i + 1) * step]
@@ -360,8 +371,8 @@ class Job(threading.Thread):
             t.start()
         while any(t.is_alive() for t in threads):
             time.sleep(0.5)
-            state_file.write_text(json.dumps(state))
-        state_file.write_text(json.dumps(state))
+            state_file.write_text(json.dumps(state), encoding="utf-8")
+        state_file.write_text(json.dumps(state), encoding="utf-8")
         self.check()
         if errors:
             raise errors[0]
@@ -399,7 +410,7 @@ class Job(threading.Thread):
                     line = name
                 lines.append(line)
             playlist = self.work / f"{n}.m3u8"
-            playlist.write_text("\n".join(lines) + "\n")
+            playlist.write_text("\n".join(lines) + "\n", encoding="utf-8")
             plans.append(playlist)
 
         # progress is in bytes; the total is estimated from the finished segments
@@ -461,7 +472,7 @@ class Job(threading.Thread):
                     raise Stop
                 time.sleep(0.2)
         if p.returncode:
-            raise RuntimeError("FFmpeg: " + log.read_text(errors="replace")[-250:])
+            raise RuntimeError("FFmpeg: " + log.read_text(encoding="utf-8", errors="replace")[-250:])
         shutil.move(tmp, target)
 
     # ── whole pages: yt-dlp ───────────────────────────────

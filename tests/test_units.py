@@ -31,6 +31,8 @@ adblock.load()
 assert adblock.is_blocked("http://x.my-ads.example/")
 print("OK ad blocking")
 
+if sys.platform == "win32":  # the installer makes the Start menu entry
+    raise SystemExit
 desktop.install('/opt/My Apps/Video-Downloader.AppImage')
 text = desktop.entry_path().read_text()
 assert 'Exec="/opt/My Apps/Video-Downloader.AppImage"' in text and desktop.installed()

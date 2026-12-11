@@ -17,7 +17,7 @@ def load():
     _hosts = set()
     for path in (DATA_DIR / "blocklist.txt", core.DATA / "blocklist.txt"):
         if path.is_file():
-            for line in path.read_text(errors="replace").splitlines():
+            for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
                 host = line.split("#")[0].strip().lower()
                 if host:
                     _hosts.add(host)
