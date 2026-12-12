@@ -4,21 +4,20 @@
 
 # Video Downloader
 
-**Browse to a video, download it, watch it. On Windows, Linux and [Android](android/).**
+**Browse to a video, download it, watch it. On Linux and [Android](android/).**
 
 [![Tests](https://github.com/sudo-vinter/video-downloader/actions/workflows/tests.yml/badge.svg)](https://github.com/sudo-vinter/video-downloader/actions/workflows/tests.yml)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 ### Download
 
-[![Download for Windows](https://img.shields.io/badge/Windows-Installer-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-Setup.exe)
 [![Download Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flatpak&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.flatpak)
 [![Download AppImage](https://img.shields.io/badge/Linux-AppImage-555555?style=for-the-badge&logo=appimage&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-x86_64.AppImage)
 [![Download for Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader.apk)
 
-**Windows**: 10 or 11, 64-bit · **Flatpak**: most Linux distributions · **AppImage**: very recent rolling distributions · **APK**: Android 10+
+**Flatpak**: most Linux distributions · **AppImage**: very recent rolling distributions · **APK**: Android 10+
 
-**Code signing:** the Windows installer will be signed by the [SignPath Foundation](https://signpath.org) once this project is approved by them. Until then Windows shows a SmartScreen warning. Every release comes with `SHA256SUMS`, which the apps check before they update themselves.
+Every release comes with `SHA256SUMS`, which the apps check before they update themselves.
 
 ![The built-in browser with a detected video](docs/screenshots/browser.png)
 
@@ -54,12 +53,6 @@
 | ![Library](docs/screenshots/library.png) | ![Settings](docs/screenshots/settings.png) |
 
 ## Installation
-
-### Windows
-
-Download [Video-Downloader-Setup.exe](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-Setup.exe) and run it. It installs for your user only and needs no administrator rights; a portable [zip](https://github.com/sudo-vinter/video-downloader/releases/latest/download/Video-Downloader-windows.zip) is also available. Windows may show a SmartScreen warning because the installer is not code-signed: choose **More info**, then **Run anyway**.
-
-Every feature of the Linux version is there. One difference: the browser engine that comes with the Windows build cannot play H.264/AAC video itself, so a video may not play inside the built-in browser. It is still found and downloaded, and the built-in player plays it.
 
 ### Android
 
@@ -121,8 +114,6 @@ The video enhancer needs OpenGL 4.6 with either package.
 
 ## Building from source
 
-Windows: `python packaging/windows/build.py` on Windows with Python 3.13 and 7-Zip (and Inno Setup for the installer).
-
 The AppImage build needs an Arch-based distribution, because the PyPI builds of PySide6 cannot play H.264/AAC. The script takes the codec-enabled Qt WebEngine and mpv from the official Arch archive, checks their signatures and unpacks them into `.deps/`. Nothing is installed system-wide.
 
 ```sh
@@ -147,13 +138,13 @@ The Flatpak builds on any distribution with `flatpak` installed:
 | `videodownloader/browser.py` | Embedded browser, media detection, pop-up handling |
 | `videodownloader/player.py` | mpv player, video enhancer, subtitle settings |
 | `videodownloader/window.py` | Main window |
-| `packaging/` | AppImage, Flatpak and Windows build scripts |
+| `packaging/` | AppImage and Flatpak build scripts |
 | `android/` | The Android app ([its README](android/README.md)) |
 | `tests/` | Tests; none of them touch the internet |
 
 ## Data and privacy
 
-The app has no telemetry and no account. The only connection it makes on its own is a check for a newer version on GitHub, at most once a day (it can be turned off in Settings). Settings, history and the download list live in `~/.local/share/video-downloader` (`%LOCALAPPDATA%\video-downloader` on Windows, inside the app's private folder on Android). The PIN only locks the private folder inside the app; **files are not encrypted**.
+The app has no telemetry and no account. The only connection it makes on its own is a check for a newer version on GitHub, at most once a day (it can be turned off in Settings). Settings, history and the download list live in `~/.local/share/video-downloader` (inside the app's private folder on Android). The PIN only locks the private folder inside the app; **files are not encrypted**.
 
 To block more hosts, add them one per line to `~/.local/share/video-downloader/blocklist.txt`.
 
